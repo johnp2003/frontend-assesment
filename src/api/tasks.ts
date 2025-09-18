@@ -17,7 +17,7 @@ const fetchApi = async (url: string, options: RequestInit = {}) => {
     throw new Error(`HTTP err: ${response.status}`);
   }
 
-  return response;``
+  return response;
 };
 
 // API Functions
