@@ -1,4 +1,4 @@
-export type TaskState = 'BACKLOG' | 'IN_PROGRESS' | 'DONE' | 'BLOCKED'
+export type TaskState = 'BACKLOG' | 'TODO' | 'IN_PROGRESS' | 'BLOCKED' | 'DONE'
 
 export interface Task {
   id: number

@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { useCreateTask } from "../api/tasks";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
 
 const TaskForm: React.FC = () => {
   const [title, setTitle] = useState("");
@@ -13,20 +16,29 @@ const TaskForm: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 mb-4">
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Enter task title"
-        className="border px-2 py-1 rounded w-full"
-      />
-      <button
-        type="submit"
-        className="bg-blue-500 text-white px-4 py-1 rounded"
-      >
-        Add
-      </button>
+    <form onSubmit={handleSubmit} className="space-y-4 mb-6">
+      <div className="space-y-2">
+        <Label htmlFor="task-title" className="text-sm font-medium">
+          New Task
+        </Label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            id="task-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Enter task title..."
+            className="flex-1"
+          />
+          <Button
+            type="submit"
+            disabled={!title.trim() || createTask.isPending}
+            className="px-6 w-full sm:w-auto"
+          >
+            {createTask.isPending ? "Adding..." : "Add Task"}
+          </Button>
+        </div>
+      </div>
     </form>
   );
 };

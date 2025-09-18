@@ -27,7 +27,7 @@ export const fetchTasks = async (): Promise<Task[]> => {
 };
 
 export const createTask = async (
-  task: { title: string; description?: string; due_date?: string }
+  task: { title: string; description?: string; due_date?: string; state?: TaskState }
 ): Promise<Task> => {
   const response = await fetchApi(`${BASE_URL}/tasks`, {
     method: 'POST',
@@ -40,11 +40,23 @@ export const updateTaskState = async (
   id: number,
   state: TaskState
 ): Promise<Task> => {
-  const response = await fetchApi(`${BASE_URL}/tasks/${id}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ state }),
+  const response = await fetchApi(`${BASE_URL}/tasks/${id}/state/${state}`, {
+    method: 'POST',
   });
   return response.json();
+};
+
+// Dependencies 
+export const addBlocker = async (taskId: number, blockerId: number): Promise<void> => {
+  await fetchApi(`${BASE_URL}/dependencies/${taskId}/blockers/${blockerId}`, {
+    method: 'POST',
+  });
+};
+
+export const removeBlocker = async (taskId: number, blockerId: number): Promise<void> => {
+  await fetchApi(`${BASE_URL}/dependencies/${taskId}/blockers/${blockerId}`, {
+    method: 'DELETE',
+  });
 };
 
 export const deleteTask = async (id: number): Promise<void> => {
@@ -62,7 +74,7 @@ export const useTasks = () =>
 
 export const useCreateTask = () => {
   const qc = useQueryClient();
-  return useMutation<Task, Error, { title: string; description?: string; due_date?: string }>({
+  return useMutation<Task, Error, { title: string; description?: string; due_date?: string; state?: TaskState }>({
     mutationFn: createTask,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tasks"] });
@@ -95,6 +107,27 @@ export const useDeleteTask = () => {
   const qc = useQueryClient();
   return useMutation<void, Error, number>({
     mutationFn: deleteTask,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+    },
+  });
+};
+
+// Dependency hooks
+export const useAddBlocker = () => {
+  const qc = useQueryClient();
+  return useMutation<void, Error, { taskId: number; blockerId: number }>({
+    mutationFn: ({ taskId, blockerId }) => addBlocker(taskId, blockerId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+    },
+  });
+};
+
+export const useRemoveBlocker = () => {
+  const qc = useQueryClient();
+  return useMutation<void, Error, { taskId: number; blockerId: number }>({
+    mutationFn: ({ taskId, blockerId }) => removeBlocker(taskId, blockerId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tasks"] });
     },
